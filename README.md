@@ -2,6 +2,9 @@
 
 在 WTOffline 的模式选择页配置陆战街机和历史共用的 AI 出车权重。支持轻坦、中坦／主战坦克、重坦、坦歼和防空车。
 
+- **Mod ID** `rivfflot.ai-ground-mix`
+- **Target** WTOffline 客户端 `2.61.0.58`（`format: 1`，`api_version: "0.1-experimental"`）
+
 ## 安装和使用
 
 安装前无需编译或安装 npm 依赖。WTOffline 直接加载 `server/index.mjs`，启动游戏时自动应用 `client/` 中的界面和语言补丁。Node.js 和 Quirrel 检查命令供开发验证使用。
