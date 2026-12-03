@@ -1,0 +1,13 @@
+{
+  "id": "rivfflot/ground-mix-script",
+  "title": "Open the AI ground vehicle settings panel",
+  "features": ["AI Ground Vehicle Mix"],
+  "variants": [{
+    "written_for": "2.61.0.58",
+    "file": "scripts/gamemodes/gamemodeselect.nut",
+    "edits": [
+      { "find": "find-imports.nut", "replace": "replace-imports.nut" },
+      { "find": "find-handler.nut", "replace": "replace-handler.nut" }
+    ]
+  }]
+}

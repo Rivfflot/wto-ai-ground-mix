@@ -1,0 +1,8 @@
+# Local development output
+node_modules/
+coverage/
+*.log
+
+# OS metadata
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+{
+  "id": "rivfflot/ground-mix-button",
+  "title": "Add AI Ground Vehicle Mix to Mode Selection",
+  "features": ["AI Ground Vehicle Mix"],
+  "variants": [{
+    "written_for": "2.61.0.58",
+    "file": "gui/gamemodeselect/gamemodeselect.tpl",
+    "edits": [
+      { "find": "find-button.tpl", "replace": "replace-button.tpl" }
+    ]
+  }]
+}
