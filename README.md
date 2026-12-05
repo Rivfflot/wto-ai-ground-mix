@@ -1,51 +1,54 @@
-# WTOffline AI 出车比例
+# WTOffline AI 载具比例
 
-在 WTOffline 的模式选择页配置陆战街机和历史共用的 AI 出车权重。支持轻坦、中坦／主战坦克、重坦、坦歼和防空车。
+`wto-ai-vehicle-mix` 可以在 WTOffline 的模式选择页分别配置陆战、空战和海战的 AI 载具类别权重。同一战场的街机和历史共用一套设置，设置按本地账号保存。
 
-- **Mod ID** `rivfflot.ai-ground-mix`
-- **Target** WTOffline 客户端 `2.61.0.58`（`format: 1`，`api_version: "0.1-experimental"`）
+- **模组 ID** `rivfflot.ai-vehicle-mix`
+- **本次验证** WTOffline Launcher `0.1.5`，战争雷霆 Windows 客户端 `2.61.0.64`
+- **兼容客户端** `2.61.0.58`、`2.61.0.64`
+- **项目地址** [Rivfflot/wto-ai-vehicle-mix](https://github.com/Rivfflot/wto-ai-vehicle-mix)
 
 ## 安装和使用
 
-安装前无需编译或安装 npm 依赖。WTOffline 直接加载 `server/index.mjs`，启动游戏时自动应用 `client/` 中的界面和语言补丁。Node.js 和 Quirrel 检查命令供开发验证使用。
+1. 从 [GitHub Releases](https://github.com/Rivfflot/wto-ai-vehicle-mix/releases) 的 **Assets** 下载 `wto-ai-vehicle-mix-v*.zip`。在启动器选择 **模组 → 打开模组目录**，将 ZIP 解压到该目录。解压后应为 `mods/wto-ai-vehicle-mix/mod.jsonc`。安装无需编译或 npm 依赖。
+2. 如果已安装旧版 **AI 出车比例**，先在启动器禁用旧版。启用新版 **AI 载具比例**，然后启动离线游戏。新版从下表的默认设置开始。
+3. 在机库打开**模式选择**，点击底栏的 **AI 载具比例**。在面板中选择陆战、空战或海战，再选择**原版选取**或**自定义概率**。
+4. 自定义概率必须为整数，且该战场的各项合计为 100%。点击**保存当前战场设置**，从该战场下一次匹配生效。
 
-1. 在启动器选择 **模组 → 打开模组目录**。把本仓库目录放进去，确认该目录直接包含 `mod.jsonc`、`client/` 和 `server/`。
-2. 在启动器启用 **AI 出车比例**，再启动离线游戏。当前目标客户端为 **2.61.0.58**。
-3. 在机库打开**模式选择**，点击底栏的 **AI 出车比例**。设置面板通过本地服务器打开，优先使用游戏内置浏览器。
-4. 选择**原版出车**或**自定义概率**。自定义的五项整数百分比合计须为 100%，否则无法保存自定义设置。保存后从下一次匹配生效。设置跟随本地账号，街机和历史共用。
+| 战场 | 载具类别 | 首次使用 |
+| --- | --- | --- |
+| 陆战 | 轻坦、中坦／主战坦克、重坦、坦歼、防空车 | 自定义 15%、50%、10%、20%、5% |
+| 空战 | 战斗机、攻击机、轰炸机 | 原版选取。切换自定义时预填 34%、33%、33% |
+| 海战 | 近岸舰艇、驱逐舰、巡洋舰、战列舰／战列巡洋舰 | 原版选取。切换自定义时每类预填 25% |
 
-## 概率计算
+## 权重和缺少载具时的行为
 
-- **默认配比**是轻坦 15%、中坦／主战坦克 50%、重坦 10%、坦歼 20%、防空车 5%。首次使用时采用该预设。
-- **原版出车**沿用 WTOffline 的默认 AI 候选池与权重。旧版保存的全随机模式会自动读为原版出车，原先保存的自定义比例会保留。
-- **自定义概率**按国家重新分配缺失车种的权重。现代房没有重坦时，重坦权重自动分给仍可用且设为正概率的车种。若该国所有可用车种均设为 0%，这些可用车种分到相同的总权重。
-- 模组使用 WTOffline 按分房、阵营和候选数量筛选后的地面 AI 候选池。车种参考原版 `config/wpcost.blk` 车型和 `config/unittags.blk` 标签，主战坦克跟随原版中坦标签。
-- 设置控制开局任务中的候选权重。客户端怎样按国家、出生点和重生条件抽样仍待实机验收。百分比对应目标权重，不保证每队每局的固定出车辆数。
+- **原版选取**直接使用 WTOffline 生成的候选池和权重。启动器 0.1.5 的陆战权重由 **数值 → Bot 参数** 控制。切换到原版模式时，面板会保留上次保存的自定义比例。
+- **自定义概率**在 WTOffline 已按分房、阵营和数量筛选的候选池内，按国家计算并覆盖对应池的权重。某国缺少有权重的类别时，将这部分权重按比例分给该国仍可用且设为正概率的类别。同一类别的候选平分该类权重。
+- 若某国所有可用类别均设为 0%，各可用类别平分权重。若该国候选全部无法分类，则使用该国原来的候选和权重。
+- 分类来自客户端 `config/wpcost.blk` 的经济类别和 `config/unittags.blk` 的标签。战列舰及战列巡洋舰使用原版标签与巡洋舰区分。
+- 陆战、空战和海战分别调整任务中的坦克、飞机和舰船候选池。陆战或海战中的飞机沿用 WTOffline 的安排。百分比控制候选权重，每局实际数量由游戏抽样决定。
 
-## 兼容性和验收
+## 维护和验收
 
-服务端通过 WTOffline 实验期 `onCataloguesReady` 接口取得匹配器，只调整实际选中的陆战街机或历史对局。客户端补丁在模式选择页增加设置按钮。模组直接读取当前客户端的载具标签，不随仓库分发任何游戏资产。
+服务端使用模组 API 的 `onCataloguesReady` 取得匹配器，并在选定对局后调整对应的 `customBots` 候选池。客户端 GUI 补丁提供模式选择页入口。
 
-| 已完成检查 | 2.61.0.58 验证结果 |
+| 检查 | 启动器 0.1.5 和客户端 2.61.0.64 验证结果 |
 | --- | --- |
-| `node --test test/mix.test.mjs` | 9 项通过，覆盖原版出车、旧设置兼容、默认概率、缺类回退和模式范围 |
-| `wtotools check-gui`（`.nut` 补丁） | 完整 Quirrel 字节码检查通过 |
-| 安装版 GUI 和语言包叠加 | 在内存中成功应用。与官方地图池两种加载顺序都通过 |
-| 已安装模组与临时数据目录启动本地服务 | 识别 1,264 辆地面载具，面板资源可访问。账号隔离、无效设置和失效会话检查通过 |
+| `node --test test/mix.test.mjs` | 12 项通过，涵盖模式范围、原版选取、分类和缺类回退 |
+| `wtotools check-gui`（`vehicle-mix-script`） | Quirrel 字节码编译通过 |
+| GUI 和语言包叠加 | 在内存中应用成功，官方地图池的两种加载顺序均通过 |
+| 启动器自带服务端 | 六种街机和历史模式均生成了对应的候选池权重，保留了原有载具挂载和弹药配置。陆战原版选取沿用启动器的权重，账号与战场设置隔离检查通过 |
 
-实机验收请使用隔离的离线副本和本地账号，核对以下步骤。
-
-1. **启用与保存**。从模式选择页打开面板，切换自定义与原版出车，保存后重新打开。切换到另一个账号应看到该账号的独立设置。
-2. **有重坦的分房**。设重坦 100%，分别进入陆战街机和历史，观察有合格重坦的国家在首轮与重生中选到的车型。
-3. **无重坦的现代房**。设重坦 100% 后开局，观察仍能正常出车。再填混合比例，跨多局观察首轮和重生出车。
-4. **兼容性**。同时启用官方地图池模组，验证模式选择页两个入口都可用。
+游戏内开局和重生待实机验收。验收时请使用隔离的离线副本和本地账号。对陆、空、海分别保存 100% 的单类别配置并进入街机或历史，观察载具表现。再用缺少该类别的分房检查回退，并切换原版确认恢复默认行为。
 
 ## English
 
-Copy this folder into **Launcher → Mods → Open Mods Folder** and enable **AI Ground Vehicle Mix**. WTOffline loads the JavaScript and applies the client patches at launch. Installation requires no build or npm dependencies. Open the panel from the in-game mode selector. Settings are shared between Ground Arcade and Realistic and saved per local account. Stock vehicle selection uses WTOffline's default AI pool and weights. Custom percentages are redistributed among a nation's available classes. When none of the preferred classes is available, that nation uses equal class weights. The target is WTOffline client **2.61.0.58**. In-game spawn and respawn behavior is pending acceptance.
+Verified with **WTOffline Launcher 0.1.5** and **War Thunder 2.61.0.64**. Compatible client versions are **2.61.0.58** and **2.61.0.64**. Download `wto-ai-vehicle-mix-v*.zip` from the **Assets** section of [GitHub Releases](https://github.com/Rivfflot/wto-ai-vehicle-mix/releases). Choose **Launcher → Mods → Open Mods Folder** and extract the ZIP there. The extracted manifest should be at `mods/wto-ai-vehicle-mix/mod.jsonc`. Disable the old **AI Ground Vehicle Mix** if installed, enable **AI Vehicle Mix**, and open the panel from the in-game mode selector. Settings are independent for each local account and battle type, and Arcade and Realistic share the settings for that battle type.
+
+Stock selection uses the pool and weights from WTOffline, including **Tuning → Bot parameters** for Ground battles in Launcher 0.1.5. Custom probabilities override the weights in the selected pool and must be whole percentages totaling 100%. Unavailable classes have their weight redistributed among available classes with positive weights. If all available classes have zero weight, those classes split the weight equally. If no candidate for a nation can be classified, that nation keeps the original pool and weights. Installation requires no build or npm dependencies.
 
 ## 开源许可 / License
 
 本项目采用与 WTOffline 相同的 [GNU Affero General Public License v3.0 或更高版本](LICENSE)（`AGPL-3.0-or-later`）。
 
-This project is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`), matching WTOffline.
+This project uses the [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`), matching WTOffline.

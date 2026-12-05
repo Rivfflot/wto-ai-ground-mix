@@ -2,13 +2,20 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Ground Vehicle Mix</title>
+<title>AI Vehicle Mix</title>
 <link rel="stylesheet" href="./panel.css">
 <script src="./panel.js" defer></script>
 <main>
-  <h1 id="title">AI Ground Vehicle Mix</h1>
-  <p id="scope">Ground Arcade and Realistic share these settings.</p>
+  <h1 id="title">AI Vehicle Mix</h1>
+  <p id="scope">Arcade and Realistic share the settings for each battle type.</p>
   <form>
+    <label for="area"><span id="area-title">Battle type</span>
+      <select id="area" disabled>
+        <option value="ground" id="ground">Ground</option>
+        <option value="air" id="air">Air</option>
+        <option value="naval" id="naval">Naval</option>
+      </select>
+    </label>
     <fieldset id="mode" disabled>
       <legend id="mode-title">Selection mode</legend>
       <label><input name="mode" type="radio" value="stock"> <span id="stock">Stock vehicle selection (WTOffline default)</span></label>
@@ -16,15 +23,11 @@
     </fieldset>
     <fieldset id="weights" disabled>
       <legend id="weights-title">Probabilities (%)</legend>
-      <label><span id="light">Light tank</span><input name="light" type="number" min="0" max="100" required></label>
-      <label><span id="medium">Medium tank / MBT</span><input name="medium" type="number" min="0" max="100" required></label>
-      <label><span id="heavy">Heavy tank</span><input name="heavy" type="number" min="0" max="100" required></label>
-      <label><span id="destroyer">Tank destroyer</span><input name="destroyer" type="number" min="0" max="100" required></label>
-      <label><span id="spaa">SPAA</span><input name="spaa" type="number" min="0" max="100" required></label>
+      <div id="percentages"></div>
       <output id="total" aria-live="polite"></output>
     </fieldset>
-    <p id="rule">When a nation lacks a class, its weight is shared among available classes. If none of your selected classes is available, that nation uses equal odds.</p>
-    <button type="submit" disabled>Save for next match</button>
+    <p id="rule">If a class is unavailable for a nation, its weight is redistributed among available classes with positive weights. If none have positive weights, the available classes receive equal weights.</p>
+    <button type="submit" disabled>Save selected battle type</button>
     <p id="status" role="status">Loading settings…</p>
   </form>
 </main>

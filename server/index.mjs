@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
-import { classifyVehicles, defaults, parseSettings, wrapEnqueue } from './mix.mjs';
+import { classifyVehicles, parseSettings, readSavedSettings, wrapEnqueue } from './mix.mjs';
 
 const sessionLifetime = 30 * 60 * 1000;
 const panelLanguages = new Map([
@@ -12,8 +12,8 @@ const panelLanguages = new Map([
   ['TChinese', 'zh-TW'],
 ]);
 const panelTitles = new Map([
-  ['zh-CN', 'AI 出车比例'],
-  ['zh-TW', 'AI 出車比例'],
+  ['zh-CN', 'AI 载具比例'],
+  ['zh-TW', 'AI 載具比例'],
 ]);
 
 async function loadGameFiles() {
@@ -62,7 +62,7 @@ export default {
   setup(ctx) {
     const tokens = new Map();
     const tokenByUser = new Map();
-    const readSettings = (userId) => parseSettings(ctx.storage.forPlayer(userId).read()) ?? defaults;
+    const readSettings = (userId) => readSavedSettings(ctx.storage.forPlayer(userId).read());
     let ready = false;
     let undo;
     let vehicles;
@@ -78,7 +78,7 @@ export default {
         const tags = gameFiles.pack('char.vromfs.bin').readBlk('config/unittags.blk');
         const classByName = classifyVehicles(vehicles, tags);
         gameFiles.releasePacks();
-        if (new Set(classByName.values()).size !== 5) throw new Error('Could not identify all five ground vehicle classes');
+        if (classByName.size === 0) throw new Error('Could not identify any vehicle classes');
         const descriptor = Object.getOwnPropertyDescriptor(battleMatchmaker, 'enqueue');
         const original = battleMatchmaker.enqueue;
         const wrapped = wrapEnqueue(original, readSettings, classByName, (message) => ctx.logger.warn(message));
@@ -89,14 +89,14 @@ export default {
           else delete battleMatchmaker.enqueue;
         };
         ready = true;
-        ctx.logger.info(`AI ground mix ready: ${classByName.size} classified vehicles`);
+        ctx.logger.info(`AI vehicle mix ready: ${classByName.size} classified vehicles`);
       } catch (error) {
-        ctx.logger.warn(`AI ground mix unavailable: ${error.message}`);
+        ctx.logger.warn(`AI vehicle mix unavailable: ${error.message}`);
       }
     });
     ctx.hooks.onServerClosing(() => undo?.());
 
-    ctx.routes.matching.register('wto_mod.ai_ground_mix.open', ({ userId, params }) => {
+    ctx.routes.matching.register('wto_mod.ai_vehicle_mix.open', ({ userId, params }) => {
       if (!userId) return { ok: false };
       for (const [token, session] of tokens) {
         if (session.expiresAt <= Date.now()) {
@@ -118,7 +118,7 @@ export default {
       const html = await readFile(new URL('./panel/index.html', import.meta.url), 'utf8');
       const body = title ? html
         .replace('<html lang="en">', `<html lang="${request.query.lang}">`)
-        .replace('<title>AI Ground Vehicle Mix</title>', `<title>${title}</title>`) : html;
+        .replace('<title>AI Vehicle Mix</title>', `<title>${title}</title>`) : html;
       return { contentType: 'text/html; charset=utf-8', headers, body };
     });
     const panelFiles = [
@@ -139,13 +139,16 @@ export default {
       if (!ready) return json(503, { error: 'unavailable' });
       if (request.body.length > 2048) return json(413, { error: 'invalid' });
       try {
-        const settings = parseSettings(JSON.parse(request.body.toString('utf8')));
-        if (!settings) return json(400, { error: 'invalid' });
+        const value = JSON.parse(request.body.toString('utf8'));
+        const area = value?.area;
+        const selection = parseSettings(area, value);
+        if (!selection) return json(400, { error: 'invalid' });
+        const settings = { ...readSettings(session.userId), [area]: selection };
         ctx.storage.forPlayer(session.userId).write(settings);
         return json(200, { settings, ready });
       } catch (error) {
         if (error instanceof SyntaxError) return json(400, { error: 'invalid' });
-        ctx.logger.warn(`AI ground mix could not save settings: ${error.message}`);
+        ctx.logger.warn(`AI vehicle mix could not save settings: ${error.message}`);
         return json(500, { error: 'storage' });
       }
     });

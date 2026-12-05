@@ -1,3 +1,3 @@
 "<ID|readonly|noverify>";"<English>";"<Chinese>";"<TChinese>";"<HChinese>"
-"wto/groundMix/title";"AI Ground Vehicle Mix";"AI 出车比例";"AI 出車比例";"AI 出車比例"
-"wto/groundMix/openFailed";"Could not open the AI settings panel. Check that the mod is enabled and restart WTOffline.";"无法打开 AI 出车比例面板。请确认模组已启用，然后重启离线游戏。";"無法開啟 AI 出車比例面板。請確認模組已啟用，然後重啟離線遊戲。";"無法開啟 AI 出車比例面板。請確認模組已啟用，然後重啟離線遊戲。"
+"wto/vehicleMix/title";"AI Vehicle Mix";"AI 载具比例";"AI 載具比例";"AI 載具比例"
+"wto/vehicleMix/openFailed";"Could not open the AI settings panel. Check that the mod is enabled and restart WTOffline.";"无法打开 AI 载具比例面板。请确认模组已启用，然后重启离线游戏。";"無法開啟 AI 載具比例面板。請確認模組已啟用，然後重啟離線遊戲。";"無法開啟 AI 載具比例面板。請確認模組已啟用，然後重啟離線遊戲。"
